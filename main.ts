@@ -4,6 +4,7 @@
 // newline, so the file holds exactly the line and nothing else.
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 
 const LINE =
   "Sorry I'm late — the lift stalled and I spent forty minutes talking a stranger out of proposing to the lift mirror.";
@@ -30,5 +31,7 @@ if (back.includes("\n") || back !== back.trim() || back.length === 0) {
 if (!/late/i.test(back)) {
   throw new Error("gate: entry never says the speaker is late");
 }
+const digest = createHash("sha256").update(back, "utf8").digest("hex");
+console.log(`sha256 ${digest} (${Buffer.byteLength(back, "utf8")} bytes)`);
 console.log(`wrote ${target}: ${back.length} chars`);
 console.log(back);
