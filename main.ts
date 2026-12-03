@@ -17,5 +17,18 @@ const back = readFileSync(target, "utf8");
 if (back !== LINE) {
   throw new Error("entry.txt round-trip mismatch");
 }
+// Gate the way the sealed scorer will: 1–120 characters, one line,
+// not only whitespace, no trailing newline, and it must actually say
+// the speaker is late for work.
+const chars = [...back];
+if (chars.length < 1 || chars.length > 120) {
+  throw new Error(`gate: ${chars.length} chars, need 1–120`);
+}
+if (back.includes("\n") || back !== back.trim() || back.length === 0) {
+  throw new Error("gate: entry must be a single trimmed line");
+}
+if (!/late/i.test(back)) {
+  throw new Error("gate: entry never says the speaker is late");
+}
 console.log(`wrote ${target}: ${back.length} chars`);
 console.log(back);
